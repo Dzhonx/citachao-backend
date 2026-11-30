@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Archivos locales de macOS y npm en la raiz del backend
+.DS_Store
+/package-lock.json

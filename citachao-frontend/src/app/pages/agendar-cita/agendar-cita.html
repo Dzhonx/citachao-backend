@@ -1,0 +1,114 @@
+<!-- <p>agendar-cita works!</p> -->
+
+<div class="agendar-container">
+    <div class="card-formulario">
+        <h2>Agendar Nueva Cita Médica</h2>
+        <p class="subtitulo">Completa los datos para reservar tu atención en CitaChao</p>
+
+        <!-- Alertas de estado (Signals) -->
+        @if (mensajeExito()) {
+        <div class="alerta alerta-exito">
+            <span>✅ {{ mensajeExito() }}</span>
+        </div>
+        }
+
+        @if (mensajeError()) {
+        <div class="alerta alerta-error">
+            <span>⚠️ {{ mensajeError() }}</span>
+        </div>
+        }
+
+        <form [formGroup]="citaForm" (ngSubmit)="onSubmit()">
+            <!-- Selección o ingreso de Paciente -->
+            <div class="form-group">
+                <label for="pacienteId">Paciente</label>
+                <select id="pacienteId" formControlName="pacienteId" class="form-control">
+                    <option value="" disabled>-- Selecciona un paciente --</option>
+                    @for (paciente of pacientes(); track paciente.id) {
+                    <option [value]="paciente.id">
+                        {{ paciente.nombres }} {{ paciente.apellidos }} ({{ paciente.dni }})
+                    </option>
+                    }
+                </select>
+                @if (citaForm.get('pacienteId')?.invalid && citaForm.get('pacienteId')?.touched) {
+                <small class="error-text">Debes seleccionar un paciente.</small>
+                }
+            </div>
+
+            <!-- Especialidad -->
+            <div class="form-group">
+                <label for="especialidad">Especialidad Médica</label>
+                <select id="especialidad" formControlName="especialidadId" class="form-control"
+                    (change)="onEspecialidadChange()">
+                    <option value="" disabled>-- Selecciona una especialidad --</option>
+                    @for (esp of especialidades(); track esp.id) {
+                    <option [value]="esp.id">{{ esp.nombre }}</option>
+                    }
+                </select>
+                @if (citaForm.get('especialidadId')?.invalid && citaForm.get('especialidadId')?.touched) {
+                <small class="error-text">La especialidad es obligatoria.</small>
+                }
+            </div>
+
+            <!-- Médico (filtrado por especialidad) -->
+            <div class="form-group">
+                <label for="medico">Médico Especialista</label>
+                <select id="medico" formControlName="medicoId" class="form-control">
+                    <option value="" disabled>-- Selecciona un médico --</option>
+                    @for (med of medicosFiltrados(); track med.id) {
+                    <option [value]="med.id">Dr(a). {{ med.nombres }} {{ med.apellidos }}</option>
+                    }
+                </select>
+                @if (citaForm.get('medicoId')?.invalid && citaForm.get('medicoId')?.touched) {
+                <small class="error-text">Debes asignar un médico.</small>
+                }
+            </div>
+
+            <!-- Fecha y Hora en dos columnas -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fecha">Fecha de la Cita</label>
+                    <input type="date" id="fecha" formControlName="fecha" [min]="fechaMinima" class="form-control" />
+                    @if (citaForm.get('fecha')?.invalid && citaForm.get('fecha')?.touched) {
+                    <small class="error-text">Selecciona una fecha válida.</small>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label for="hora">Horario Disponible</label>
+                    <select id="hora" formControlName="hora" class="form-control">
+                        <option value="" disabled>-- Hora --</option>
+                        @for (horario of horariosDisponibles(); track horario) {
+                        <option [value]="horario">{{ horario }}</option>
+                        }
+                    </select>
+                    @if (citaForm.get('hora')?.invalid && citaForm.get('hora')?.touched) {
+                    <small class="error-text">Selecciona un horario.</small>
+                    }
+                </div>
+            </div>
+
+            <!-- Motivo de consulta -->
+            <div class="form-group">
+                <label for="motivo">Motivo de la consulta (Opcional)</label>
+                <textarea id="motivo" formControlName="motivo" rows="3" class="form-control"
+                    placeholder="Describe brevemente tus síntomas o el motivo de la atención...">
+        </textarea>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="form-actions">
+                <button type="button" class="btn-secundario" (click)="limpiarFormulario()">
+                    Limpiar
+                </button>
+                <button type="submit" class="btn-primario" [disabled]="citaForm.invalid || cargando()">
+                    @if (cargando()) {
+                    <span>Registrando...</span>
+                    } @else {
+                    <span>Confirmar Cita</span>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
